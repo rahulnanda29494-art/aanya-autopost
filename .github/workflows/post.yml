@@ -1,0 +1,33 @@
+name: Post to Instagram
+
+on:
+  schedule:
+    - cron: "5 * * * *"   # every hour, at 5 minutes past (UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish the next due post
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 post.py
+
+      - name: Save the queue
+        if: always()
+        run: |
+          if git diff --quiet -- queue.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update post queue" -- queue.json
+          git push

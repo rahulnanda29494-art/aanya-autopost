@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "username": "malhotraanya449",
+    "min_hours_between_posts": 20,
+    "note": "Times are IST (+05:30). One post goes out per run, at most one every 20 hours. Status is queued, published or failed."
+  },
+  "posts": [
+    {
+      "id": "02-cafe",
+      "image": "images/02-cafe.jpg",
+      "caption": "captions/02-cafe.txt",
+      "alt_text": "AI-generated image of Aanya, a young Indian woman with long dark wavy hair, resting her chin on her hand at a wooden cafe table with an iced coffee, wearing a black square-neck top, with arched windows and hanging plants behind her.",
+      "publish_at": "2026-11-20T19:30:00+05:30",
+      "status": "queued"
+    },
+    {
+      "id": "03-home",
+      "image": "images/03-home.jpg",
+      "caption": "captions/03-home.txt",
+      "alt_text": "AI-generated image of Aanya, a young Indian woman with long dark wavy hair, sitting cross-legged on a beige sofa in a sunlit room, holding a white mug with both hands, wearing an oversized off-white knit sweater and blue jeans.",
+      "publish_at": "2026-11-22T19:30:00+05:30",
+      "status": "queued"
+    },
+    {
+      "id": "04-marine-drive",
+      "image": "images/04-marine-drive.jpg",
+      "caption": "captions/04-marine-drive.txt",
+      "alt_text": "AI-generated image of Aanya, a young Indian woman with long dark wavy hair blowing in the wind, sitting on the Marine Drive sea wall at sunset in a white dress and looking back over her shoulder, with the Mumbai skyline behind her.",
+      "publish_at": "2026-11-24T17:30:00+05:30",
+      "status": "queued"
+    }
+  ]
+}
