@@ -2,8 +2,14 @@ name: Post to Instagram
 
 on:
   schedule:
-    - cron: "5 * * * *"   # every hour, at 5 minutes past (UTC)
+    # Twice an hour, off the top of the hour: GitHub drops many runs queued at :00-:05.
+    - cron: "17,47 * * * *"
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: "Only check the Instagram key. Posts nothing."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -18,7 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check the Instagram key
+        if: ${{ inputs.check_only }}
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 post.py --check
+
       - name: Publish the next due post
+        if: ${{ !inputs.check_only }}
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python3 post.py

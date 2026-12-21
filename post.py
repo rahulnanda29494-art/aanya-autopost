@@ -162,11 +162,21 @@ def main():
 
     if args.check:
         if not token:
-            sys.exit("IG_TOKEN is not set")
-        me = account(token)
-        print(f"Token works for @{me.get('username')} (account type: {me.get('account_type')})")
+            sys.exit("IG_TOKEN is not set. Save the key with: py token_tool.py save")
+        try:
+            me = account(token)
+        except RuntimeError as err:
+            sys.exit(f"Instagram refused the key: {err}")
+        print(f"Key works for @{me.get('username')} (account type: {me.get('account_type')})")
         if me.get("username") != username:
             sys.exit(f"That is not @{username}. Posting would be refused.")
+        # Only a key with publishing permission can read this, so it proves posting will be allowed.
+        try:
+            limit = api("GET", f"{me['user_id']}/content_publishing_limit", {"fields": "quota_usage"}, token)
+        except RuntimeError as err:
+            sys.exit(f"The key can't publish. Regenerate it with publishing allowed. {err}")
+        used = (limit.get("data") or [{}])[0].get("quota_usage", 0)
+        print(f"Publishing is allowed ({used} posts used in the last 24 hours). Nothing was posted.")
         return
 
     problems = missing_files(queue)
@@ -188,8 +198,9 @@ def main():
         print(f"  caption:  {read_caption(post).splitlines()[0]} ...")
         return
     if not token:
-        print(f"{post['id']} is due, but IG_TOKEN is not set yet, so nothing was posted.")
-        return
+        # Fail the run, so GitHub emails you instead of quietly reporting success.
+        sys.exit(f"{post['id']} is due, but IG_TOKEN is not set, so nothing was posted. "
+                 "Save the key with: py token_tool.py save")
 
     try:
         media_id = publish(post, token, username)

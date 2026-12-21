@@ -54,6 +54,9 @@ def main():
         sys.exit(__doc__)
     if sys.argv[1] == "save":
         token = getpass.getpass("Paste the Instagram access key (it stays hidden), then press Enter: ").strip()
+        if not token:
+            sys.exit("Nothing was pasted, so nothing was saved. Run it again; right-click pastes if Ctrl+V doesn't.")
+        print(f"Got a key of {len(token)} characters. Checking it with Instagram...")
         me = check(token)
         expires = store(token, 60 * 24 * 3600)
     else:

@@ -6,18 +6,10 @@
   },
   "posts": [
     {
-      "id": "03-home",
-      "image": "images/03-home.jpg",
-      "caption": "captions/03-home.txt",
-      "alt_text": "AI-generated image of Aanya, a young Indian woman with long dark wavy hair, sitting cross-legged on a beige sofa in a sunlit room, holding a white mug with both hands, wearing an oversized off-white knit sweater and blue jeans.",
-      "publish_at": "2026-11-22T19:30:00+05:30",
-      "status": "queued"
-    },
-    {
       "id": "reel-cafe-hello",
       "video": "reels/cafe-hello.mp4",
       "caption": "captions/reel-cafe-hello.txt",
-      "publish_at": "2026-11-24T19:30:00+05:30",
+      "publish_at": "2026-12-23T19:30:00+05:30",
       "status": "queued"
     },
     {
@@ -25,14 +17,14 @@
       "image": "images/04-marine-drive.jpg",
       "caption": "captions/04-marine-drive.txt",
       "alt_text": "AI-generated image of Aanya, a young Indian woman with long dark wavy hair blowing in the wind, sitting on the Marine Drive sea wall at sunset in a white dress and looking back over her shoulder, with the Mumbai skyline behind her.",
-      "publish_at": "2026-11-26T17:30:00+05:30",
+      "publish_at": "2026-12-24T17:30:00+05:30",
       "status": "queued"
     },
     {
       "id": "reel-good-morning",
       "video": "reels/good-morning.mp4",
       "caption": "captions/reel-good-morning.txt",
-      "publish_at": "2026-11-29T09:00:00+05:30",
+      "publish_at": "2026-12-27T09:00:00+05:30",
       "status": "queued"
     },
     {
@@ -40,7 +32,15 @@
       "image": "images/02-cafe.jpg",
       "caption": "captions/02-cafe.txt",
       "alt_text": "AI-generated image of Aanya, a young Indian woman with long dark wavy hair, resting her chin on her hand at a wooden cafe table with an iced coffee, wearing a black square-neck top, with arched windows and hanging plants behind her.",
-      "publish_at": "2026-12-01T19:30:00+05:30",
+      "publish_at": "2026-12-29T19:30:00+05:30",
+      "status": "queued"
+    },
+    {
+      "id": "03-home",
+      "image": "images/03-home.jpg",
+      "caption": "captions/03-home.txt",
+      "alt_text": "AI-generated image of Aanya, a young Indian woman with long dark wavy hair, sitting cross-legged on a beige sofa in a sunlit room, holding a white mug with both hands, wearing an oversized off-white knit sweater and blue jeans.",
+      "publish_at": "2027-01-03T19:30:00+05:30",
       "status": "queued"
     }
   ]
