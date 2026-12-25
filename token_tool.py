@@ -10,6 +10,7 @@ sent straight to GitHub's secret storage.
 import getpass
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -20,6 +21,15 @@ from datetime import datetime, timedelta, timezone
 REPO = "rahulnanda29494-art/aanya-autopost"
 USERNAME = "malhotraanya449"
 STORE = os.path.join(os.path.expanduser("~"), ".aanya-autopost", "token.json")
+RESULT = os.path.join(os.path.dirname(STORE), "last_result.txt")
+
+
+def note(text):
+    """Record how the last run ended, with anything key-shaped blanked out."""
+    text = re.sub(r"[A-Za-z0-9_\-]{40,}", "[hidden]", str(text))
+    os.makedirs(os.path.dirname(RESULT), exist_ok=True)
+    with open(RESULT, "w", encoding="utf-8") as fh:
+        fh.write(f"{datetime.now().isoformat(timespec='seconds')}  {text}\n")
 
 
 def get(url, params):
@@ -71,4 +81,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    note("opened, but closed before a key was entered")
+    try:
+        main()
+    except SystemExit as err:
+        note(err.code)
+        raise
+    except Exception as err:
+        note(f"{type(err).__name__}: {err}")
+        raise
+    note("saved in GitHub")

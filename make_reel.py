@@ -10,6 +10,10 @@ band above her (use | for the line break). --center sets where the crop sits,
 in source pixels: one number for the whole clip, or T=X to move it from second
 T onwards when the clip cuts to a new shot. The default is the middle.
 
+Kling often garbles speech. --voice T=FILE drops the clip's own sound and plays
+FILE from second T instead (repeat it for more lines), and --say "START-END=words"
+shows the words on screen while she says them.
+
 Needs ffmpeg and ffprobe on PATH. Run it on your own computer, not on GitHub.
 """
 import argparse
@@ -23,6 +27,7 @@ import tempfile
 W, H = 1080, 1920            # Reels frame
 FG_W, FG_H = 1080, 1350      # 4:5 window that holds Aanya
 TOP_SAFE = 230               # Instagram's own buttons cover the strip above this
+SAY_Y = 1400                 # spoken words sit above Instagram's own caption area
 RED = "0xD7261E"             # Aanya's accent colour
 FONTS = ["C:/Windows/Fonts/segoeuib.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
 
@@ -55,7 +60,18 @@ def parse_center(value):
     return 0.0, float(value)
 
 
-def build_filter(src_w, src_h, centers, hook):
+def parse_voice(value):
+    t, path = value.split("=", 1)
+    return float(t), os.path.abspath(path)
+
+
+def parse_say(value):
+    span, text = value.split("=", 1)
+    start, end = span.split("-")
+    return float(start), float(end), text
+
+
+def build_filter(src_w, src_h, centers, hook, says=()):
     if abs(src_w / src_h - W / H) < 0.02:
         chain = [f"[0:v]scale={W}:{H}:flags=lanczos,setsar=1[v0]"]
         fg_top = None
@@ -78,9 +94,14 @@ def build_filter(src_w, src_h, centers, hook):
             "shadowcolor=black@0.45:shadowx=0:shadowy=3:"
             f"x=(w-text_w)/2:y={TOP_SAFE}+({band_bottom}-{TOP_SAFE}-text_h)/2,"
             f"drawbox=x={(W - 90) // 2}:y={frame_top - 28}:w=90:h=6:color={RED}:t=fill[v1]")
-        chain.append("[v1]format=yuv420p[v]")
-    else:
-        chain.append("[v0]format=yuv420p[v]")
+    last = "v1" if hook else "v0"
+    for i, (start, end, _) in enumerate(says):
+        chain.append(
+            f"[{last}]drawtext=fontfile=font.ttf:textfile=say{i}.txt:expansion=none:"
+            "fontsize=56:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=20:"
+            f"x=(w-text_w)/2:y={SAY_Y}:enable='between(t,{start},{end})'[s{i}]")
+        last = f"s{i}"
+    chain.append(f"[{last}]format=yuv420p[v]")
     return ";".join(chain)
 
 
@@ -91,28 +112,50 @@ def main():
     parser.add_argument("--hook", help='text above her, "line one|line two"')
     parser.add_argument("--center", action="append", default=[], metavar="[T=]X",
                         help="crop centre in source pixels, optionally from second T")
+    parser.add_argument("--voice", action="append", default=[], metavar="T=FILE",
+                        help="replace the clip's sound: play FILE from second T")
+    parser.add_argument("--say", action="append", default=[], metavar="START-END=WORDS",
+                        help="show these words between two times")
     args = parser.parse_args()
 
     src_w, src_h, duration, has_audio = probe(args.clip)
     if not 3 <= duration <= 900:
         sys.exit(f"Reels must be 3 seconds to 15 minutes long; this clip is {duration:.1f} s")
     centers = [parse_center(c) for c in args.center]
-    graph = build_filter(src_w, src_h, centers, args.hook)
+    voices = [parse_voice(v) for v in args.voice]
+    says = [parse_say(s) for s in args.say]
+    graph = build_filter(src_w, src_h, centers, args.hook, says)
+    if voices:
+        # Quiet room tone under the lines, so the gaps don't sound like a fault.
+        parts = [f"anoisesrc=color=brown:amplitude=0.006:sample_rate=48000:duration={duration}:seed=7[room]"]
+        for i, (t, _) in enumerate(voices, 1):
+            parts.append(f"[{i}:a]aresample=48000,adelay={round(t * 1000)}:all=1[a{i}]")
+        labels = "".join(f"[a{i}]" for i in range(1, len(voices) + 1))
+        parts.append(f"[room]{labels}amix=inputs={len(voices) + 1}:normalize=0:duration=first,"
+                     "loudnorm=I=-16:TP=-1.5:LRA=11[a]")
+        graph += ";" + ";".join(parts)
 
     clip, out = os.path.abspath(args.clip), os.path.abspath(args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        if args.hook:
+        for i, (_, _, text) in enumerate(says):
+            with open(os.path.join(tmp, f"say{i}.txt"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        if args.hook or says:
             font = next((f for f in FONTS if os.path.exists(f)), None)
             if not font:
                 sys.exit("No bold font found for the hook text; edit FONTS in make_reel.py")
             shutil.copy(font, os.path.join(tmp, "font.ttf"))
+        if args.hook:
             # newline="\n": drawtext reads a Windows "\r\n" as two line breaks.
             with open(os.path.join(tmp, "hook.txt"), "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(args.hook.replace("|", "\n"))
-        cmd = ["ffmpeg", "-v", "error", "-y", "-i", clip, "-filter_complex", graph, "-map", "[v]"]
-        if has_audio:
-            cmd += ["-map", "0:a:0", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2"]
+        cmd = ["ffmpeg", "-v", "error", "-y", "-i", clip]
+        for _, path in voices:
+            cmd += ["-i", path]
+        cmd += ["-filter_complex", graph, "-map", "[v]"]
+        if voices or has_audio:
+            cmd += ["-map", "[a]" if voices else "0:a:0", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2"]
         cmd += ["-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "19",
                 "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p",
                 "-g", "48", "-keyint_min", "48", "-sc_threshold", "0", "-flags", "+cgop",
