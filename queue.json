@@ -10,7 +10,7 @@
       "video": "reels/cafe-hello.mp4",
       "caption": "captions/reel-cafe-hello.txt",
       "publish_at": "2026-12-23T19:30:00+05:30",
-      "status": "queued"
+      "status": "published"
     },
     {
       "id": "04-marine-drive",
