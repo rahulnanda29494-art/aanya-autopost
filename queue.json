@@ -28,6 +28,13 @@
       "status": "published"
     },
     {
+      "id": "reel-goa-packing",
+      "video": "reels/goa-packing.mp4",
+      "caption": "captions/reel-goa-packing.txt",
+      "publish_at": "2026-12-28T00:40:00+05:30",
+      "status": "published"
+    },
+    {
       "id": "02-cafe",
       "image": "images/02-cafe.jpg",
       "caption": "captions/02-cafe.txt",
